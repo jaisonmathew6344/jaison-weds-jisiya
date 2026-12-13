@@ -1093,6 +1093,9 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
 /* QA: short phones - the pinned finale (heart, doves, candle, thanks) must fit in one screen so it never runs into the date below */
 @media (max-height:760px){.fin-pin #heartBox{width:min(62vw,300px,30svh)!important}.fin-pin .candle{transform:scale(.72)!important}.fin-pin{gap:4px!important}}
 .fin-after{padding-top:10px}
+/* "Daughter of" / "Son of": a soft italic phrase between fine lines that joins the name to the parents, not a heading */
+#family .ofl{font-family:var(--display)!important;font-style:italic;font-weight:500!important;font-size:19px!important;letter-spacing:.02em!important;padding-left:0!important;text-transform:lowercase!important;color:var(--muted)!important;margin:12px 0 4px!important;display:flex;align-items:center;justify-content:center;gap:12px}
+#family .ofl::before,#family .ofl::after{content:"";width:28px;height:1px;background:currentColor;opacity:.45}
 </style>
 
 </head>
@@ -1627,7 +1630,7 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
   const flash = document.getElementById('flash');
   let opening = false;
   function openEnvelope() {
-    if (opening) return; opening = true; clearTimeout(autoTimer); audioStart(); revealChime();
+    if (opening) return; opening = true; clearTimeout(autoTimer); audioStart(); introSound();   // a calm echo as the envelope opens; the Canon follows when the invitation appears
     gate.classList.add('opening'); env.classList.add('s1');
     const sr = env.querySelector('.seal').getBoundingClientRect();
     document.getElementById('cel').classList.add('go'); const ck = document.querySelector('#cel .c-clasp').getBoundingClientRect(); setTimeout(() => burstAt(ck.left + ck.width / 2, ck.top + ck.height / 2, 70, 3), reduce ? 0 : 900);
@@ -1729,7 +1732,7 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
   const songReq = (location.protocol.startsWith('http') && window.fetch) ? fetch('canon.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) : Promise.resolve(null);
   /* recorded chimes, in D major like the song: a twinkle when the envelope opens, soft bells for the special moments */
   const sfxReq = {}, sfxDec = {}, sfxP = {};
-  if (location.protocol.startsWith('http') && window.fetch) ['chime-reveal', 'chime', 'chime-soft'].forEach(n => { sfxReq[n] = fetch(n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); });
+  if (location.protocol.startsWith('http') && window.fetch) ['chime', 'chime-soft', 'intro'].forEach(n => { sfxReq[n] = fetch(n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); });
   function loadSfx() {
     if (!ac) return;
     Object.keys(sfxReq).forEach(n => { if (!sfxP[n]) sfxP[n] = sfxReq[n].then(b => b && new Promise((ok, no) => ac.decodeAudioData(b.slice(0), ok, no))).then(buf => (sfxDec[n] = buf || null)).catch(() => null); });
@@ -1743,11 +1746,16 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
     s.connect(g).connect(lp); lp.connect(G.master); lp.connect(send).connect(G.verb); s.start(t);
   }
   function playSfx(n, vol) { if (!ac || userMuted || !sfxDec[n]) return false; sfxOut(sfxDec[n], vol); return true; }
-  let revealChimed = false;
-  function revealChime() {
-    revealChimed = false; if (!ac || userMuted || !sfxP['chime-reveal']) return;
+  // the welcome: the soft Mystical chime with a gentle echo, as the envelope opens (only if the tap really unlocked sound)
+  function introSound() {
+    if (!ac || userMuted || !sfxP['intro']) return;
     const t0 = performance.now();
-    const go = () => sfxP['chime-reveal'].then(buf => { if (!buf || userMuted || ac.state !== 'running' || performance.now() - t0 > 1500) return; sfxOut(buf, .38, 6000); revealChimed = true; lastChime = ac.currentTime; });
+    const go = () => sfxP['intro'].then(buf => {
+      if (!buf || userMuted || ac.state !== 'running' || performance.now() - t0 > 1500) return;
+      graph(); const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + .01; s.buffer = buf;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * SFXV, t + .05);
+      s.connect(g).connect(G.master); s.start(t); lastChime = ac.currentTime;
+    });
     if (ac.state === 'running') go(); else ac.resume().then(go).catch(() => {});
   }
   let songTried = false;
@@ -1819,7 +1827,7 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
 
   function release() {
     clearTimeout(autoTimer);
-    if (ac && !userMuted) { startMusic(); if (!revealChimed) chime(true); }
+    if (ac && !userMuted) startMusic();
     flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
     gate.classList.add('gone');
     const mw = mono.w || 1;
