@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Bodoni+Moda:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&display=swap">
-<script>document.documentElement.classList.add('js','locked');try{history.scrollRestoration='manual'}catch(e){}</script>
+<script>document.documentElement.classList.add('js','locked');if(/SamsungBrowser/i.test(navigator.userAgent))document.documentElement.classList.add('sbr');try{history.scrollRestoration='manual'}catch(e){}</script>
 <style>
 /* Written in the stars: a night sky that warps, gathers into the couple's portrait, and scatters into the sky you scroll through. Single dark look by design. */
 :root{
@@ -1110,6 +1110,30 @@ html:not(.ml) #hero .nm,html:not(.ml) .person{padding-right:.18em!important}
 .verse{font-family:var(--display)!important;font-style:italic!important;font-weight:500!important;font-size:clamp(24px,6.4vw,34px)!important;line-height:1.4!important;max-width:21ch!important;letter-spacing:.005em}
 .verse .w.lit{font-weight:inherit}
 html.ml .verse,html.ml .verse *{font-style:normal!important}
+
+/* phones with animations switched off (Samsung "Remove animations" and similar):
+   the J&J emblem shows finished, and the light behind the couple stays soft */
+.cglow{opacity:.28}
+@media (prefers-reduced-motion:reduce){
+  html.live .mL{opacity:1!important;filter:none!important}
+  html.live .mR{--ra:360deg!important}
+}
+/* Samsung Internet: in dark mode it turns gradient lettering almost black and dims any colour below ~85% brightness.
+   There, the shiny lettering becomes solid light lettering, and soft colours are lifted so the filter leaves them alone. */
+html.sbr{--silver:#f6e8c8;--accent:#f3e3be;--sbfoil:#f9ecd0;--sbgold:#f7e3b0;--sbedge:246,232,200}
+html.sbr .foil{background:none!important;-webkit-text-fill-color:var(--sbfoil)!important;color:var(--sbfoil)!important}
+html.sbr #family .person.foil{background:none!important;-webkit-text-fill-color:var(--sbgold)!important;color:var(--sbgold)!important}
+html.sbr #family .pp,html.sbr #hero .bishop b,html.sbr .note .hg,html.sbr .c-nm{color:var(--sbgold)!important}
+html.sbr .btn.solid{background:transparent!important;color:var(--hi)!important;border-color:var(--line)!important;box-shadow:none!important}
+html.sbr #family .card::before{background:rgba(var(--sbedge),.55)!important}
+html.sbr .cfx .pt{background:#f8eedb!important}
+html.sbr .candle .body{background:#f5efe2!important}
+html.sbr .candle .body::before{background:#fffdf6!important}
+html.sbr .candle .flame{background:#fff3c9!important}
+html.sbr .candle .flame::before{background:none!important}
+html.sbr .foil .et{background:none!important;-webkit-text-fill-color:var(--sbfoil)!important;color:var(--sbfoil)!important}
+html.sbr #family .ag{-webkit-text-stroke-color:var(--sbgold)!important}
+html.sbr .bigword{-webkit-text-stroke-color:rgba(var(--sbedge),.4)!important}
 </style>
 
 </head>
@@ -1652,7 +1676,7 @@ html.ml .verse,html.ml .verse *{font-style:normal!important}
     setTimeout(release, 4300 * d);
   }
   env.addEventListener('click', openEnvelope); document.getElementById('cel').addEventListener('click', openEnvelope); document.getElementById('cel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); } });
-  const autoTimer = setTimeout(openEnvelope, reduce ? 300 : 12000);
+  const autoTimer = setTimeout(openEnvelope, 12000);   // with animations switched off too, guests see the envelope and tap it (that tap also starts the music)
 
   /* ---------- sound: grand piano + strings in a hall, playing Pachelbel's Canon in D ---------- */
   let ac = null, G = null, musicOn = false, userMuted = false;
