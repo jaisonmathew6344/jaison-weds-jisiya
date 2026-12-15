@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Bodoni+Moda:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&display=swap">
-<script>document.documentElement.classList.add('js','locked');if(/SamsungBrowser/i.test(navigator.userAgent))document.documentElement.classList.add('sbr');try{history.scrollRestoration='manual'}catch(e){}</script>
+<script>document.documentElement.classList.add('js','locked');if(/SamsungBrowser|MiuiBrowser|VivoBrowser|HeyTapBrowser|OppoBrowser|RealmeBrowser|HuaweiBrowser/i.test(navigator.userAgent))document.documentElement.classList.add('sbr');try{history.scrollRestoration='manual'}catch(e){}</script>
 <style>
 /* Written in the stars: a night sky that warps, gathers into the couple's portrait, and scatters into the sky you scroll through. Single dark look by design. */
 :root{
@@ -1117,8 +1117,8 @@ html.ml .verse,html.ml .verse *{font-style:normal!important}
   html.live .mL{opacity:1!important;filter:none!important}
   html.live .mR{--ra:360deg!important}
 }
-/* Samsung Internet: in dark mode it turns gradient lettering almost black and dims any colour below ~85% brightness.
-   There, the shiny lettering becomes solid light lettering, and soft colours are lifted so the filter leaves them alone. */
+/* Samsung Internet (and, as a precaution, the Xiaomi, Vivo, Oppo/Realme and Huawei browsers): in dark mode Samsung turns gradient lettering
+   almost black and dims any colour below ~85% brightness. There, the shiny lettering becomes solid light lettering and soft colours are lifted. */
 html.sbr{--silver:#e4eaf5;--muted:#e1e7f1;--accent:#d5def0;--sbfoil:#f2f5fb;--sbgold:#f7e3b0;--sbedge:228,234,245}
 html.sbr .foil{background:none!important;-webkit-text-fill-color:var(--sbfoil)!important;color:var(--sbfoil)!important}
 html.sbr #family .person.foil{background:none!important;-webkit-text-fill-color:var(--sbgold)!important;color:var(--sbgold)!important}
@@ -1133,6 +1133,21 @@ html.sbr .candle .flame::before{background:none!important}
 html.sbr .foil .et{background:none!important;-webkit-text-fill-color:var(--sbfoil)!important;color:var(--sbfoil)!important}
 html.sbr #family .ag{-webkit-text-stroke-color:var(--sbgold)!important}
 html.sbr .bigword{-webkit-text-stroke-color:rgba(var(--sbedge),.4)!important}
+html.sbr .star i{background:#fff!important;left:-5px;top:-5px;width:10px;height:10px}
+html.sbr .one i{background:#fff!important;left:-11px;top:-11px;width:22px;height:22px;box-shadow:0 0 16px 6px rgba(255,255,255,.7),0 0 44px 14px rgba(255,255,255,.25)!important}
+html.sbr .one b{display:none!important}
+html.sbr .star i{box-shadow:0 0 10px 3px rgba(255,255,255,.6)!important}
+html.sbr .star i::before{background:#fff!important;opacity:.75;width:46px;margin-left:-23px}
+html.sbr .star i::after{background:#fff!important;opacity:.75;width:34px;margin-left:-17px}
+/* phone held sideways (short screen): the closing scene scrolls normally instead of being pinned, so nothing overlaps */
+@media (orientation:landscape) and (max-height:520px){
+  .fin-track{height:auto!important}
+  .fin-pin{position:relative!important;height:auto!important;padding:48px 0 8px}
+}
+/* light mode for phones that can't keep up: the purely decorative shimmers stop (the page looks the same, just still) */
+html.lite .foil{animation-play-state:paused!important}
+html.lite.live .nm,html.lite .card.stagger.in .family>.person,html.lite.live .sl-mono .mS{animation-play-state:running,paused!important}   /* the hand-writing still plays; only the shimmer stops */
+html.lite .card::after,html.lite .sweep::before,html.lite .bigword::after,html.lite #family .amp2::after,html.lite #family .amp2 .ag{animation:none!important}
 </style>
 
 </head>
@@ -2527,5 +2542,28 @@ async function init() {
 }
 </script>
 
-<button class="sl-skip" id="slSkip" type="button">Wedding details &darr;</button><script>(()=>{const b=document.getElementById("slSkip"),ev=document.getElementById("events"),fin=document.getElementById("finale"),R=document.documentElement;const up=()=>{const live=R.classList.contains("live"),y=scrollY,e=ev.getBoundingClientRect().top,f=fin.getBoundingClientRect().top;b.classList.toggle("show",live&&y>innerHeight*.6&&e>innerHeight*.35&&f>innerHeight)};addEventListener("scroll",up,{passive:true});setInterval(up,800);b.addEventListener("click",()=>{scrollTo({top:ev.getBoundingClientRect().top+scrollY-12,behavior:"smooth"})})})();</script><script>(()=>{const w=document.getElementById("ringsImg");if(!w)return;const q=s=>w.querySelector(s),A=q(".rA"),B=q(".rB"),F=q(".rAll"),X=q(".rflash");const c=x=>x<0?0:x>1?1:x,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;let last=-1;const t=()=>{const p=window.__ringP;if(typeof p==="number"&&p!==last){last=p;const ap=c((p-.27)/.12),mv=e(c((p-.38)/.2)),hit=c((p-.58)/.03),rv=e(c((p-.585)/.1)),fl=Math.max(0,1-Math.abs(p-.605)/.045);const sep=(1-mv)*27+4,rot=(1-mv)*18,sc=.62+.38*e(ap),so=(ap*(1-hit)).toFixed(3);A.style.opacity=so;B.style.opacity=so;A.style.transform=`translate(-50%,-50%) translateX(${-sep}%) rotate(${-rot}deg) scale(${sc.toFixed(3)})`;B.style.transform=`translate(-50%,-50%) translateX(${sep}%) rotate(${rot}deg) scale(${sc.toFixed(3)})`;F.style.opacity=c(rv*7).toFixed(3);F.style.transform=`scale(${(1.08-.08*rv).toFixed(3)})`;F.style.filter=rv<.999?`brightness(${(1+(1-rv)*1.2).toFixed(2)})`:"";X.style.opacity=(fl*.95).toFixed(3);X.style.transform=`translate(-50%,-50%) scale(${(.3+1.3*c((p-.56)/.1)).toFixed(3)})`;w.classList.toggle("glow",p>.68)}requestAnimationFrame(t)};requestAnimationFrame(t)})();</script><script>(()=>{const R=document.documentElement,pb=document.getElementById("pbox"),hero=document.getElementById("hero");const c=x=>x<0?0:x>1?1:x,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const t=()=>{window.__md=R.classList.contains("live")?1:0;const hs=e(c(scrollY/(hero.offsetHeight*.75)));pb.style.setProperty("--hs",hs.toFixed(3));const q=e(c(scrollY/(innerHeight*.24)));pb.style.setProperty("--q",q.toFixed(3));pb.style.setProperty("--hs2",c((scrollY-innerHeight*.5)/(innerHeight*.4)).toFixed(3));pb.style.setProperty("--mo",(1-c(hs*1.5)).toFixed(3));requestAnimationFrame(t)};requestAnimationFrame(t)})();</script><script>(()=>{const w=document.querySelector(".sl-xw");if(!w)return;let q=-1;const f=()=>{const r=w.getBoundingClientRect(),H=innerHeight;let p=(H*.95-r.top)/(H*.45);p=Math.max(0,Math.min(1,p));if(Math.abs(p-q)>.002){q=p;w.style.setProperty("--xp",p.toFixed(3))}requestAnimationFrame(f)};f()})()</script><script>(()=>{const r=document.getElementById("replay"),c=document.getElementById("cel");if(!r||!c)return;r.addEventListener("click",()=>{c.classList.remove("go");void c.offsetWidth})})()</script></body>
+<button class="sl-skip" id="slSkip" type="button">Wedding details &darr;</button><script>(()=>{const b=document.getElementById("slSkip"),ev=document.getElementById("events"),fin=document.getElementById("finale"),R=document.documentElement;const up=()=>{const live=R.classList.contains("live"),y=scrollY,e=ev.getBoundingClientRect().top,f=fin.getBoundingClientRect().top;b.classList.toggle("show",live&&y>innerHeight*.6&&e>innerHeight*.35&&f>innerHeight)};addEventListener("scroll",up,{passive:true});setInterval(up,800);b.addEventListener("click",()=>{scrollTo({top:ev.getBoundingClientRect().top+scrollY-12,behavior:"smooth"})})})();</script><script>(()=>{const w=document.getElementById("ringsImg");if(!w)return;const q=s=>w.querySelector(s),A=q(".rA"),B=q(".rB"),F=q(".rAll"),X=q(".rflash");const c=x=>x<0?0:x>1?1:x,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;let last=-1;const t=()=>{const p=window.__ringP;if(typeof p==="number"&&p!==last){last=p;const ap=c((p-.27)/.12),mv=e(c((p-.38)/.2)),hit=c((p-.58)/.03),rv=e(c((p-.585)/.1)),fl=Math.max(0,1-Math.abs(p-.605)/.045);const sep=(1-mv)*27+4,rot=(1-mv)*18,sc=.62+.38*e(ap),so=(ap*(1-hit)).toFixed(3);A.style.opacity=so;B.style.opacity=so;A.style.transform=`translate(-50%,-50%) translateX(${-sep}%) rotate(${-rot}deg) scale(${sc.toFixed(3)})`;B.style.transform=`translate(-50%,-50%) translateX(${sep}%) rotate(${rot}deg) scale(${sc.toFixed(3)})`;F.style.opacity=c(rv*7).toFixed(3);F.style.transform=`scale(${(1.08-.08*rv).toFixed(3)})`;F.style.filter=rv<.999?`brightness(${(1+(1-rv)*1.2).toFixed(2)})`:"";X.style.opacity=(fl*.95).toFixed(3);X.style.transform=`translate(-50%,-50%) scale(${(.3+1.3*c((p-.56)/.1)).toFixed(3)})`;w.classList.toggle("glow",p>.68)}requestAnimationFrame(t)};requestAnimationFrame(t)})();</script><script>(()=>{const R=document.documentElement,pb=document.getElementById("pbox"),hero=document.getElementById("hero");const c=x=>x<0?0:x>1?1:x,e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const t=()=>{window.__md=R.classList.contains("live")?1:0;const hs=e(c(scrollY/(hero.offsetHeight*.75)));pb.style.setProperty("--hs",hs.toFixed(3));const q=e(c(scrollY/(innerHeight*.24)));pb.style.setProperty("--q",q.toFixed(3));pb.style.setProperty("--hs2",c((scrollY-innerHeight*.5)/(innerHeight*.4)).toFixed(3));pb.style.setProperty("--mo",(1-c(hs*1.5)).toFixed(3));requestAnimationFrame(t)};requestAnimationFrame(t)})();</script><script>(()=>{const w=document.querySelector(".sl-xw");if(!w)return;let q=-1;const f=()=>{const r=w.getBoundingClientRect(),H=innerHeight;let p=(H*.95-r.top)/(H*.45);p=Math.max(0,Math.min(1,p));if(Math.abs(p-q)>.002){q=p;w.style.setProperty("--xp",p.toFixed(3))}requestAnimationFrame(f)};f()})()</script><script>(()=>{const r=document.getElementById("replay"),c=document.getElementById("cel");if(!r||!c)return;r.addEventListener("click",()=>{c.classList.remove("go");void c.offsetWidth})})()</script><script>
+/* budget phones: measure the first couple of seconds of scrolling; if it can't keep a smooth frame rate, switch on light mode */
+(() => {
+  const root = document.documentElement, ft = [];
+  let last = 0, lastScroll = 0, running = false, done = false;
+  const loop = t => {
+    if (done) return;
+    if (last && performance.now() - lastScroll < 200) ft.push(t - last);
+    last = t;
+    if (ft.length >= 60) {
+      done = true; ft.sort((a, b) => a - b);
+      if (ft[ft.length >> 1] > 28) root.classList.add('lite');
+      return;
+    }
+    if (performance.now() - lastScroll < 1000) requestAnimationFrame(loop); else { running = false; last = 0; }
+  };
+  addEventListener('scroll', () => {
+    if (done || !root.classList.contains('live') || document.visibilityState !== 'visible') return;
+    lastScroll = performance.now();
+    if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
+  }, { passive: true });
+})();
+</script>
+</body>
 </html>
